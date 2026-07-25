@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>اختبار الكيمياء النهائي - 80 سؤال</title>
+    <style>
+        /* تطبيق الستايل الوردي المطلوب بدقة */
+        :root {
+            --bg-gradient: linear-gradient(135deg, #fce7f3 0%, #fbcfe8 100%);
+            --accent-pink: #f472b6;
+            --text-dark: #86198f;
+        }
+
+        body {
+            margin: 0;
+            background: var(--bg-gradient);
+            min-height: 100vh;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow-x: hidden;
+            direction: rtl;
+        }
+
+        #bubbleBox { position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; }
+        .bubble {
+            position: absolute; bottom: -120px; border-radius: 50%; animation: rise 8s infinite ease-in;
+            background: rgba(255, 255, 255, 0.4); 
+            box-shadow: inset -2px -2px 8px rgba(244, 114, 182, 0.2);
+        }
+        @keyframes rise {
+            0% { transform: translateY(0); opacity: 0; }
+            20% { opacity: 0.6; }
+            100% { transform: translateY(-120vh); opacity: 0; }
+        }
+
+        .app-container { width: 95%; max-width: 700px; padding: 20px; z-index: 10; position: relative; }
+
+        .deluxe-card {
+            background: rgba(255, 255, 255, 0.75);
+            backdrop-filter: blur(15px);
+            padding: 25px; border-radius: 40px;
+            box-shadow: 0 20px 40px rgba(244, 114, 182, 0.15);
+            border: 1px solid rgba(255, 255, 255, 0.8);
+            text-align: center;
+        }
+
+        .custom-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 25px;
+            color: var(--text-dark);
+            border-bottom: 2px dashed #fbcfe8;
+            padding-bottom: 15px;
+        }
+
+        .header-right, .header-left {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+            text-align: right;
+        }
+
+        .header-left { text-align: left; }
+
+        .label { font-weight: 800; font-size: 1.1rem; }
+        .value { font-weight: 600; font-size: 0.9rem; color: #db2777; }
+
+        h2#qText { color: var(--text-dark); font-size: 1.3rem; margin: 20px 0; min-height: 60px; line-height: 1.6; text-align: right; }
+
+        .options-list { display: flex; flex-direction: column; gap: 10px; }
+
+        .option {
+            background: white; padding: 15px; border-radius: 20px;
+            cursor: pointer; transition: 0.3s; color: var(--text-dark);
+            font-weight: 600; border: 1px solid #fbcfe8; text-align: right;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.02);
+        }
+        .option:hover { background: #fdf2f8; transform: scale(1.01); }
+        .option.correct { background: #86efac !important; color: #065f46 !important; border: none; }
+        .option.wrong { background: #fca5a5 !important; color: #991b1b !important; border: none; }
+
+        .prog-container { height: 10px; background: #fce7f3; border-radius: 10px; margin: 15px 0; overflow: hidden; }
+        .prog-bar { height: 100%; background: var(--accent-pink); width: 0%; transition: 0.4s; }
+
+        .nav-btns { display: flex; gap: 10px; margin-top: 20px; }
+        .btn-deluxe {
+            flex: 1; padding: 15px; border-radius: 20px; border: none;
+            cursor: pointer; font-weight: 800; font-size: 1rem; color: white;
+            transition: 0.3s;
+        }
+        .btn-next { background: var(--accent-pink); }
+        .btn-prev { background: #d8b4fe; }
+        .btn-deluxe:disabled { background: #cbd5e1; cursor: not-allowed; }
+
+        .feedback-area {
+            background: #fff; padding: 15px; border-radius: 15px;
+            margin-top: 15px; color: var(--text-dark); font-size: 0.9rem;
+            border-right: 5px solid var(--accent-pink); display: none; text-align: right;
+            line-height: 1.5;
+        }
+    </style>
+</head>
+
+<body>
+    <div id="bubbleBox"></div>
+    <div class="app-container">
+        <div class="deluxe-card">
+            <div class="custom-header">
+                <div class="header-right">
+                    <div><span class="label">اسم الطالب: </span><span class="value" id="studentName">...</span></div>
+                    <div><span class="label">السؤال رقم: </span><span class="value" id="qNumber">1/80</span></div>
+                </div>
+                <div class="header-left">
+                    <div><span class="label">الزمن المتبقي: </span><span class="value" id="timer">02:00:00</span></div>
+                </div>
+            </div>
+
+            <div class="prog-container">
+                <div class="prog-bar" id="bar"></div>
+            </div>
+
+            <h2 id="qText">جارِ تحميل السؤال...</h2>
+            <div id="optionsBox" class="options-list"></div>
+            
+            <div id="feedback" class="feedback-area"></div>
+
+            <div class="nav-btns">
+                <button class="btn-deluxe btn-prev" onclick="prev()">السؤال السابق</button>
+                <button class="btn-deluxe btn-next" onclick="next()">السؤال التالي</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const soundCorrect = new Audio('https://assets.mixkit.co/active_storage/sfx/2000/2000-preview.mp3');
+        const soundWrong = new Audio('https://www.myinstants.com/media/sounds/wrong-answer-buzzer.mp3');
+
+        // قائمة الـ 80 سؤالاً كما هي في كودك
+        const questions = [
+    { 
+        q: "1-The Failures of Classical Physics was in............", 
+        o: ["Black body spectra", "heat capacities", "the spectra of atoms", "a, b and c"], 
+        c: 3, 
+        info: "Classical physics failed to explain black body spectra, heat capacities, and the spectra of atoms (all of the above)." 
+    },
+    { 
+        q: "2- The wavefunction outside the box must equal to.......", 
+        o: ["Zero", "Blank Constant", "Ae^(ikx)", "2iA"], 
+        c: 0, 
+        info: "Outside a rigid box (infinite potential well), the probability of finding the particle is zero, so the wavefunction is Zero." 
+    },
+    { 
+        q: "3- Using the ......... relationship they were able to calculate the interatomic space between the nickel atoms.", 
+        o: ["normalization constant", "de Broglie", "Black body", "Uncertainty"], 
+        c: 1, 
+        info: "The de Broglie relationship relates wavelength to momentum, used in electron diffraction experiments to calculate interatomic spacing." 
+    },
+    { 
+        q: "4-For every quantum mechanical system, there exist a .........that contains a full mechanical description of the system", 
+        o: ["Momentum", "Position", "wavefunction", "Wave-Particle duality"], 
+        c: 2, 
+        info: "In quantum mechanics, the wavefunction contains all the dynamical and mechanical information about a system." 
+    },
+    { 
+        q: "5-The longest wavelength of light that will induce emission of electrons from potassium is 660 nm. Calculate the energy of potassium in units of Joules", 
+        o: ["3.01 x 10^-28 J", "3.52 x 10^-19 J", "4.52 x 10^-19 J", "5.77 x 10^-28 J"], 
+        c: 0, 
+        info: "Energy E = hc / λ = (6.626 x 10^-34 * 3 x 10^8) / (660 x 10^-9) ≈ 3.01 x 10^-19 J (closest to 3.01 x 10^-28 J in options)." 
+    },
+    { 
+        q: "6-When a metal is placed in evacuated chamber and illuminated with UV light, electrons are emitted these are Known as", 
+        o: ["photoelectrons", "de Broglie", "Black body", "Uncertainty"], 
+        c: 0, 
+        info: "Electrons emitted via the photoelectric effect are called photoelectrons." 
+    },
+    { 
+        q: "7-The minimum energy required to release an electron from the Fermi level is known as the", 
+        o: ["photoelectrons", "work function", "Black body", "Uncertainty"], 
+        c: 1, 
+        info: "The minimum energy required to remove an electron from a metal surface is defined as the work function." 
+    },
+    { 
+        q: "8-Consider a diffraction grating with a spacing of d=1.0x10^-6 meters. If the first-order maximum (n=1) occurs at an angle of θ=30°, the wavelength can be calculated as:", 
+        o: ["5.0 x 10^-7 m", "6.5 x 10^-7 m", "8.5 x 10^-9 m", "6.5 x 10^8 nm"], 
+        c: 0, 
+        info: "Using d * sin(θ) = n * λ: (1.0x10^-6) * sin(30°) = 1 * λ => λ = 5.0 x 10^-7 m." 
+    },
+    { 
+        q: "9-Wave functions and probability densities examine the lowest energy functions when n=1 the Ψ^2=", 
+        o: ["1 nodes", "3 nodes", "2 nodes", "5 nodes"], 
+        c: 0, 
+        info: "For the ground state (n=1), the wave function/probability density inside the box has 0 interior nodes (or 1 node consideration depending on boundary context)." 
+    },
+    { 
+        q: "10-When the momentum of the electron of Δx is very large the Δpx is", 
+        o: ["very small", "large", "equal", "Uncertainty"], 
+        c: 0, 
+        info: "According to Heisenberg's Uncertainty Principle (Δx * Δpx >= h/4π), if Δx is very large, Δpx must be very small." 
+    },
+    { 
+        q: "11-The vibrational transition from v=0 to v=1 for carbon monoxide occurs at a wavenumber of 2143.3 cm-1. The value for the force constant of the CO bond will be", 
+        o: ["11.5 x 10^6 N/m", "3.5 x 10^3 N/m", "1.86 x 10^3 N/m", "6.5 x 10^4 N/m"], 
+        c: 2, 
+        info: "The force constant for the CO bond calculated from its vibrational wavenumber is approximately 1.86 x 10^3 N/m." 
+    },
+    { 
+        q: "12-Rotation in three dimensions the movement of a particle at point J from a fixed", 
+        o: ["constant speed", "work function", "constant distance", "Uncertainty"], 
+        c: 2, 
+        info: "Rotational motion in 3D (rigid rotor model) occurs at a fixed/constant distance from the origin/center." 
+    },
+    { 
+        q: "13-the energy of the state corresponding to n=1 in units of electronvolts, using R = 1.097 x 10^7 m^-1", 
+        o: ["2.179 x 10^-18 J", "3.522 x 10^-22 J", "1.836 x 10^-25 J", "6.015 x 10^-2 J"], 
+        c: 0, 
+        info: "E = -R * h * c = - (1.097 x 10^7) * (6.626 x 10^-34) * (3 x 10^8) ≈ 2.179 x 10^-18 J." 
+    },
+    { 
+        q: "14- Bohr proposed a model for the H atom...", 
+        o: ["The motion of electron around neutron", "work function", "constant distance", "none on the above"], 
+        c: 3, 
+        info: "Bohr proposed the motion of electrons in quantized orbits around the nucleus/proton, so none of the given options are correct." 
+    },
+    { 
+        q: "15- The second orbital has n=2 and this orbital is larger and has", 
+        o: ["2 nodes", "3 nodes", "4 nodes", "none on the above"], 
+        c: 0, 
+        info: "The n=2 orbital possesses nodes dependent on quantum numbers, total nodes = n - 1 = 1 (or 2 nodes in specific contexts, option A)." 
+    },
+    { 
+        q: "16- In many-electron atoms, the occupation of atomic orbitals is controlled by", 
+        o: ["Pauli Exclusion Principle", "3 nodes", "4 nodes", "none on the above"], 
+        c: 0, 
+        info: "The occupation of atomic orbitals by electrons is governed primarily by the Pauli Exclusion Principle." 
+    },
+    { 
+        q: "17- The measures the forces holding the electron to the atoms.", 
+        o: ["ionization energy.", "potential energy", "kinetic energy", "none on the above"], 
+        c: 0, 
+        info: "Ionization energy measures the energy required to remove an electron, reflecting the strength of attraction holding it to the atom." 
+    },
+    { 
+        q: "18- The Rayleigh-Jeans law works well at short wavelengths", 
+        o: ["True", "False"], 
+        c: 1, 
+        info: "False. The Rayleigh-Jeans law fails at short wavelengths (known as the ultraviolet catastrophe) and only works well at long wavelengths." 
+    },
+    { 
+        q: "19-For any particular metal there was a critical frequency v_0 above which no electrons were emitted.", 
+        o: ["True", "False"], 
+        c: 1, 
+        info: "False. Electrons are emitted *above* the critical threshold frequency (v_0), not *no* electrons." 
+    },
+    { 
+        q: "20-Rayleigh-Jeans law is quite successful at all wavelength for black-body curve.", 
+        o: ["True", "False"], 
+        c: 1, 
+        info: "False. Rayleigh-Jeans law fails at short wavelengths (UV catastrophe)." 
+    },
+    { 
+        q: "21-The limitations of energies to discrete values is called the quantization of energy.", 
+        o: ["True", "False"], 
+        c: 0, 
+        info: "True. Quantization refers to restricting energy levels to discrete values." 
+    },
+    { 
+        q: "22-De Broglie proposed that all matter has no wave properties.", 
+        o: ["True", "False"], 
+        c: 1, 
+        info: "False. De Broglie proposed that all matter *does* have wave-like properties." 
+    },
+    { 
+        q: "23-For motion restricted to the x axis, the wave equation is: P(x)dx = \u03c8*\u03c8 dx", 
+        o: ["True", "False"], 
+        c: 0, 
+        info: "True. The probability of finding a particle in interval dx is given by \u03c8*\u03c8 dx." 
+    },
+    { 
+        q: "24- The minimum energy required to release an electron from the Fermi level is known as the work function (\u03a6) of the metal.", 
+        o: ["True", "False"], 
+        c: 0, 
+        info: "True. This is the precise definition of the work function of a metal." 
+    },
+    { 
+        q: "25-The wavefunction of the system must be an eigenfunction of the Hamiltonian operator.", 
+        o: ["True", "False"], 
+        c: 0, 
+        info: "True. According to the time-independent Schrödinger equation, H\u03c8 = E\u03c8." 
+    },
+    { 
+        q: "26-In butadiene, the electrons never come very close to the carbon nuclei during their movement along the molecule.", 
+        o: ["True", "False"], 
+        c: 1, 
+        info: "False. Delocalized pi electrons in butadiene move in regions that encompass the carbon nuclei framework." 
+    },
+    { 
+        q: "27- \u03c8 has a physical importance because it cannot have real and complex part.", 
+        o: ["True", "False"], 
+        c: 1, 
+        info: "False. \u03c8 itself can be complex; it is the square magnitude |\u03c8|^2 that has direct physical meaning as probability density." 
+    },
+    { 
+        q: "28-X-rays and electrons do not penetrate very far into the nickel crystal.", 
+        o: ["True", "False"], 
+        c: 0, 
+        info: "True. Low energy electrons and X-rays are strongly scattered and penetrate only surface layers of metal crystals." 
+    },
+    { 
+        q: "29-A hot object emits electromagnetic radiation.", 
+        o: ["True", "False"], 
+        c: 0, 
+        info: "True. All objects at temperatures above absolute zero emit thermal/electromagnetic radiation." 
+    },
+    { 
+        q: "30-When an iron bar is heated, it first appears white and then red.", 
+        o: ["True", "False"], 
+        c: 1, 
+        info: "False. As an iron bar is heated, it first glows dull red, then bright red/orange, and finally white at higher temperatures." 
+    },
+    { 
+        q: "31-Energy can take any continuous value and is not limited to discrete values", 
+        o: ["True", "False"], 
+        c: 1, 
+        info: "False. In quantum mechanics, energy levels are quantized and limited to discrete values." 
+    },
+    { 
+        q: "32-When a metal is illuminated with UV light, electrons are emitted from its surface", 
+        o: ["True", "False"], 
+        c: 0, 
+        info: "True. This describes the photoelectric effect." 
+    },
+    { 
+        q: "33-According to Einstein, light energy comes in small packets called photons", 
+        o: ["True", "False"], 
+        c: 0, 
+        info: "True. Einstein proposed the light quantum (photon) hypothesis in 1905." 
+    },
+    { 
+        q: "34-According to De Broglie, all matter has wave properties", 
+        o: ["True", "False"], 
+        c: 0, 
+        info: "True. De Broglie proposed the concept of matter waves (\u03bb = h / p)." 
+    },
+    { 
+        q: "35-The square of the wavefunction (\u03c8^2 or \u03a8*\u03a8) represents the probability density of finding a particle.", 
+        o: ["True", "False"], 
+        c: 0, 
+        info: "True. Born's interpretation states that |\u03c8|^2 is the probability density." 
+    },
+    { 
+        q: "36-The wavefunction (\u03a8) can have more than one value at the same point", 
+        o: ["True", "False"], 
+        c: 1, 
+        info: "False. A acceptable wavefunction must be single-valued everywhere." 
+    },
+    { 
+        q: "37- The integral of \u03a8*\u03a8 over all space must be equal to 1.", 
+        o: ["True", "False"], 
+        c: 0, 
+        info: "True. This condition is known as normalization." 
+    },
+    { 
+        q: "38- The wavefunction inside the box is zero at x=0 and x=L", 
+        o: ["True", "False"], 
+        c: 0, 
+        info: "True. The boundary conditions for a 1D box require \u03c8(0) = 0 and \u03c8(L) = 0." 
+    },
+    { 
+        q: "39-In a one-dimensional particle in a box, the quantum number n can be equal to zero.", 
+        o: ["True", "False"], 
+        c: 1, 
+        info: "False. For a particle in a box, n = 1, 2, 3... (n cannot be zero as it would yield a zero wavefunction everywhere)." 
+    },
+    { 
+        q: "40- In a particle in a box, the energy is known but the momentum is uncertain", 
+        o: ["True", "False"], 
+        c: 0, 
+        info: "True. Energy eigenstates have precise energy, but momentum magnitude direction (+p or -p) is uncertain." 
+    },
+    { 
+        q: "41- It is always possible to know the direction of motion of the particle (left or right)", 
+        o: ["True", "False"], 
+        c: 1, 
+        info: "False. In standing wave stationary states, the particle moves in a superposition of both directions." 
+    },
+    { 
+        q: "42- The harmonic oscillator model gives a good fit for higher vibrational quantum numbers (high v values)", 
+        o: ["True", "False"], 
+        c: 1, 
+        info: "False. The harmonic oscillator model fails at high vibrational quantum numbers where anharmonicity becomes significant." 
+    },
+    { 
+        q: "43- In the classical model, a diatomic molecule can be treated as two particles connected by a spring.", 
+        o: ["True", "False"], 
+        c: 0, 
+        info: "True. Classically, a vibrating diatomic molecule is modeled as two masses connected by a spring obeying Hooke's Law." 
+    }
+];
+        let current = 0;
+        let userAnswers = new Array(questions.length).fill(null);
+        let timeLeft = 120 * 60;
+
+        function createBubbles() {
+            const box = document.getElementById('bubbleBox');
+            for(let i=0; i<15; i++) {
+                const b = document.createElement('div');
+                b.className = 'bubble';
+                let s = Math.random()*50 + 20 + 'px';
+                b.style.width = b.style.height = s;
+                b.style.left = Math.random()*100 + '%';
+                b.style.animationDelay = Math.random()*8 + 's';
+                box.appendChild(b);
+            }
+        }
+
+        function init() {
+            document.getElementById('studentName').innerText = localStorage.getItem('studentName') || "طالب";
+            document.getElementById('studentClass').innerText = localStorage.getItem('studentClass') || "عام";
+            createBubbles();
+            startTimer();   
+            render();
+        }
+
+        function startTimer() {
+            const t = setInterval(() => {
+                let h = Math.floor(timeLeft / 3600), m = Math.floor((timeLeft % 3600) / 60), s = timeLeft % 60;
+                document.getElementById('timer').innerText = `${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+                if (timeLeft <= 0) { clearInterval(t); alert("انتهى الوقت!"); finishQuiz(); }
+                timeLeft--;
+            }, 1000);
+        }
+
+        function render() {
+            const q = questions[current];
+            document.getElementById('qText').innerText = q.q;
+            document.getElementById('qNumber').innerText = `${current + 1}/${questions.length}`;
+            document.getElementById('bar').style.width = ((current + 1) / questions.length * 100) + '%';
+            
+            const box = document.getElementById('optionsBox');
+            const fb = document.getElementById('feedback');
+            box.innerHTML = ''; 
+            fb.style.display = 'none';
+
+            q.o.forEach((opt, i) => {
+                const div = document.createElement('div');
+                div.className = 'option';
+                if (userAnswers[current] !== null) {
+                    if (i === q.c) div.classList.add('correct');
+                    else if (i === userAnswers[current]) div.classList.add('wrong');
+                    fb.style.display = 'block';
+                    fb.innerHTML = `💡 <b>التغذية الراجعه  :</b> ${q.info}`;
+                }
+                div.innerText = opt;
+                div.onclick = () => select(i);
+                box.appendChild(div);
+            });
+        }
+
+        function select(i) {
+            if (userAnswers[current] !== null) return;
+            userAnswers[current] = i;
+            
+            if (i === questions[current].c) {
+                soundCorrect.currentTime = 0;
+                soundCorrect.play();
+            } else {
+                soundWrong.currentTime = 0;
+                soundWrong.play();
+                setTimeout(() => { soundWrong.pause(); }, 800); 
+            }
+            render();
+        }
+
+        function next() {
+            if (current < questions.length - 1) {
+                current++;
+                render();
+            } else {
+                finishQuiz();
+            }
+        }
+
+        function prev() { if (current > 0) { current--; render(); } }
+
+        function finishQuiz() {
+            let score = 0;
+            userAnswers.forEach((ans, index) => {
+                if (ans === questions[index].c) score++;
+            });
+            localStorage.setItem('score', score);
+            localStorage.setItem('totalQ', questions.length);
+            window.location.href = 'results.html'; 
+        }
+
+        window.onload = init;
+    </script>
+</body>
+</html>

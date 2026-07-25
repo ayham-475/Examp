@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>بوابة الاختبار الذكية | تسجيل الدخول</title>
+    <style>
+        :root {
+            --bg-gradient: linear-gradient(135deg, #fce7f3 0%, #fbcfe8 100%);
+            --accent-pink: #f472b6;
+            --text-dark: #86198f;
+            --glass-bg: rgba(255, 255, 255, 0.75);
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: var(--bg-gradient);
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            direction: rtl;
+        }
+
+        /* --- نظام الفقاعات المحسن (أوضح وأكثف) --- */
+        #bubbleBox { 
+            position: fixed; 
+            top: 0; 
+            left: 0; 
+            width: 100%; 
+            height: 100%; 
+            z-index: 0; 
+            pointer-events: none; 
+        }
+        .bubble { 
+            position: absolute; 
+            bottom: -150px; 
+            background: rgba(255, 255, 255, 0.6); /* زيادة الشفافية لتصبح أوضح */
+            border-radius: 50%; 
+            animation: rise 10s infinite ease-in; 
+            box-shadow: inset -2px -2px 10px rgba(244, 114, 182, 0.3), 
+                        0 0 10px rgba(255, 255, 255, 0.5);
+        }
+        @keyframes rise {
+            0% { transform: translateY(0) scale(1); opacity: 0; }
+            20% { opacity: 0.8; }
+            100% { transform: translateY(-130vh) scale(1.5); opacity: 0; }
+        }
+
+        /* --- الكارد بنفس ستايل صفحة الأسئلة --- */
+        .deluxe-card {
+            background: var(--glass-bg);
+            backdrop-filter: blur(15px);
+            padding: 40px 30px;
+            border-radius: 40px;
+            width: 90%;
+            max-width: 450px;
+            text-align: center;
+            box-shadow: 0 20px 40px rgba(244, 114, 182, 0.15);
+            border: 1px solid rgba(255, 255, 255, 0.8);
+            z-index: 10;
+            position: relative;
+        }
+
+        .flask-icon {
+            font-size: 4rem;
+            display: block;
+            margin-bottom: 15px;
+            filter: drop-shadow(0 5px 10px rgba(244, 114, 182, 0.3));
+        }
+
+        h1 {
+            color: var(--text-dark);
+            font-size: 1.6rem;
+            margin-bottom: 10px;
+            font-weight: 800;
+        }
+
+        p {
+            color: #db2777;
+            margin-bottom: 30px;
+            font-weight: 600;
+        }
+
+        /* --- الحقول بنفس ستايل صفحة الأسئلة --- */
+        .input-field {
+            width: 100%;
+            padding: 15px;
+            margin-bottom: 20px;
+            background: white;
+            border: 1px solid #fbcfe8;
+            border-radius: 20px;
+            color: var(--text-dark);
+            font-size: 1rem;
+            font-weight: 600;
+            box-sizing: border-box;
+            outline: none;
+            transition: 0.3s ease;
+            text-align: center;
+        }
+
+        .input-field:focus {
+            border-color: var(--accent-pink);
+            box-shadow: 0 0 15px rgba(244, 114, 182, 0.2);
+            transform: scale(1.02);
+        }
+
+        select.input-field {
+            cursor: pointer;
+            appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%2386198f'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' stroke-width='3' d='M19 9l-7 7-7-7'%3E%3C/path%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: left 15px center;
+            background-size: 18px;
+        }
+
+        /* --- الزر الفخم --- */
+        .btn-deluxe {
+            width: 100%;
+            padding: 16px;
+            border-radius: 20px;
+            border: none;
+            cursor: pointer;
+            font-weight: 800;
+            font-size: 1.2rem;
+            color: white;
+            background: var(--accent-pink);
+            transition: 0.3s;
+            box-shadow: 0 10px 20px rgba(244, 114, 182, 0.3);
+        }
+
+        .btn-deluxe:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 25px rgba(244, 114, 182, 0.4);
+            filter: brightness(1.05);
+        }
+
+        .btn-deluxe:active { transform: translateY(0); }
+
+    </style>
+</head>
+<body>
+    <div id="bubbleBox"></div>
+
+    <div class="deluxe-card">
+        <span class="flask-icon">🧪</span>
+        <h1>مسابقة كيمياء الكم</h1>
+        <p>الرجاء إدخال بياناتك لبدء التحدي</p>
+        
+        <input type="text" id="userName" class="input-field" placeholder="الاسم الكامل">
+        
+        <select id="classSection" class="input-field">
+            <option value="">اختر الشعبة</option>
+            <option value="1">شعبة 1</option>
+            <option value="2">شعبة 2</option>
+            <option value="3">شعبة 3</option>
+            <option value="4">شعبة 4</option>
+            <option value="5">شعبة 5</option>
+            <option value="6">شعبة 6</option>
+            <option value="7">شعبة 7</option>
+        </select>
+        
+        <button class="btn-deluxe" onclick="start()">بدء الاختبار 🚀</button>
+    </div>
+
+    <script>
+        function start() {
+            const name = document.getElementById('userName').value;
+            const section = document.getElementById('classSection').value;
+            
+            if(name.trim() !== "" && section !== "") {
+                localStorage.setItem('studentName', name);
+                localStorage.setItem('studentClass', section);
+                window.location.href = 'quiz.html';
+            } else { 
+                alert("يرجى إدخال الاسم واختيار الشعبة للمتابعة"); 
+            }
+        }
+
+        // إنشاء فقاعات أكثر كثافة ووضوحاً
+        function createBubbles() {
+            const box = document.getElementById('bubbleBox');
+            for(let i=0; i<35; i++) { // زيادة عدد الفقاعات
+                const b = document.createElement('div');
+                b.className = 'bubble';
+                let s = Math.random()*60 + 20 + 'px';
+                b.style.width = b.style.height = s;
+                b.style.left = Math.random()*100 + '%';
+                b.style.animationDelay = Math.random()*10 + 's';
+                b.style.animationDuration = Math.random()*5 + 7 + 's';
+                box.appendChild(b);
+            }
+        }
+        
+        window.onload = createBubbles;
+    </script>
+</body>
+</html>

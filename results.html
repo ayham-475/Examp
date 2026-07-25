@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>التقرير النهائي | مختبر الكيمياء</title>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.5.1/dist/confetti.browser.min.js"></script>
+    <style>
+        :root {
+            --bg-gradient: linear-gradient(135deg, #fce7f3 0%, #fbcfe8 100%);
+            --accent-pink: #f472b6;
+            --text-dark: #86198f;
+        }
+
+        body {
+            margin: 0; 
+            background: var(--bg-gradient); 
+            min-height: 100vh;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
+            display: flex;
+            justify-content: center; 
+            align-items: center; 
+            overflow-x: hidden;
+            direction: rtl;
+        }
+
+        /* نظام الفقاعات الوردي المتناسق */
+        #bubbleBox { position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; }
+        .bubble {
+            position: absolute; bottom: -120px; border-radius: 50%; animation: rise 8s infinite ease-in;
+            background: rgba(255, 255, 255, 0.4); 
+            box-shadow: inset -2px -2px 8px rgba(244, 114, 182, 0.2);
+        }
+        @keyframes rise {
+            0% { transform: translateY(0); opacity: 0; }
+            20% { opacity: 0.6; }
+            100% { transform: translateY(-120vh); opacity: 0; }
+        }
+
+        .deluxe-card {
+            background: rgba(255, 255, 255, 0.75);
+            backdrop-filter: blur(15px);
+            padding: 35px; 
+            border-radius: 40px;
+            box-shadow: 0 20px 40px rgba(244, 114, 182, 0.15);
+            border: 1px solid rgba(255, 255, 255, 0.8);
+            width: 90%; 
+            max-width: 600px;
+            z-index: 10; 
+            position: relative; 
+            text-align: center;
+        }
+
+        .top-banner {
+            background: var(--accent-pink);
+            color: white; 
+            padding: 10px 30px; 
+            border-radius: 50px;
+            display: inline-block; 
+            font-weight: 900; 
+            font-size: 1.2rem;
+            margin-bottom: 25px; 
+            box-shadow: 0 5px 15px rgba(244, 114, 182, 0.3);
+        }
+
+        .custom-header {
+            display: flex; 
+            justify-content: space-between; 
+            align-items: flex-start;
+            margin-bottom: 25px; 
+            padding-bottom: 15px;
+            border-bottom: 2px dashed #fbcfe8;
+            color: var(--text-dark);
+        }
+
+        .student-side { text-align: right; }
+        .school-side { text-align: left; }
+
+        .label-val { font-weight: 800; font-size: 1.1rem; display: block; }
+        .sub-val { font-weight: 600; font-size: 0.9rem; color: #db2777; }
+
+        .section-badge {
+            display: inline-block; 
+            background: #fce7f3; 
+            color: var(--text-dark);
+            padding: 4px 12px; 
+            border-radius: 10px; 
+            font-size: 0.85rem;
+            font-weight: 800; 
+            margin-top: 5px;
+        }
+
+        .percent-box {
+            font-size: 5rem; 
+            font-weight: 900; 
+            margin: 5px 0;
+            color: var(--text-dark);
+            text-shadow: 2px 2px 0px white;
+        }
+
+        .stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 25px; }
+        .stat-card { 
+            padding: 15px; 
+            border-radius: 20px; 
+            background: white;
+            border: 1px solid #fbcfe8;
+        }
+        .stat-card div { font-size: 1.6rem; font-weight: 900; }
+        .stat-label { font-size: 0.85rem; font-weight: 700; color: #db2777; margin-bottom: 5px; display: block; }
+
+        .nav-btns { display: flex; gap: 10px; margin-top: 10px; }
+        .btn-deluxe {
+            flex: 1; padding: 15px; border-radius: 20px; border: none;
+            cursor: pointer; font-weight: 800; font-size: 1rem; color: white;
+            transition: 0.3s;
+        }
+        .btn-restart { background: var(--accent-pink); }
+        .btn-print { background: #d8b4fe; }
+        .btn-deluxe:hover { transform: translateY(-3px); box-shadow: 0 10px 15px rgba(244, 114, 182, 0.2); }
+
+        .sources-section {
+            margin: 20px 0;
+            padding: 15px;
+            background: rgba(255, 255, 255, 0.5);
+            border-radius: 20px;
+            border: 2px dashed var(--accent-pink);
+        }
+        .sources-title {
+            font-size: 0.9rem; font-weight: 800; color: var(--text-dark);
+            margin-bottom: 10px; display: block;
+        }
+        .sources-grid { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
+        .source-item {
+            background: white; padding: 6px 15px; border-radius: 12px;
+            font-size: 0.85rem; font-weight: 700; color: var(--text-dark);
+            border-right: 4px solid var(--accent-pink);
+        }
+
+        .team-box { margin-top: 15px; border-top: 2px dashed #fbcfe8; padding-top: 15px; }
+        .team-btn { background: none; border: none; color: var(--text-dark); font-weight: 800; cursor: pointer; width: 100%; font-size: 0.95rem; }
+        .team-list { max-height: 0; overflow: hidden; transition: 0.5s ease-in-out; list-style: none; padding: 0; }
+        .team-list.show { max-height: 500px; margin-top: 10px; }
+        .member { padding: 8px; background: white; border-radius: 12px; margin-bottom: 5px; font-size: 0.9rem; color: var(--text-dark); font-weight: 600; border: 1px solid #fbcfe8; }
+        .leader { background: var(--text-dark); color: white; font-weight: 800; border: none; }
+
+        @media print {
+            .nav-btns, .team-box, #bubbleBox, .sources-section { display: none !important; }
+            body { background: white; }
+            .deluxe-card { box-shadow: none; border: 1px solid #ccc; background: white; backdrop-filter: none; }
+        }
+    </style>
+</head>
+<body>
+    <div id="bubbleBox"></div>
+
+    <div class="deluxe-card">
+        <div class="top-banner">تقرير الأداء النهائي</div>
+
+        <div class="custom-header">
+            <div class="student-side">
+                <span class="sub-val">اسم الطالب</span>
+                <div class="label-val" id="resName">...</div>
+            </div>
+           
+        </div>
+
+        <div class="percent-box" id="resPercent">0%</div>
+        <div id="resLevel" style="font-weight: 900; font-size: 1.3rem; margin-bottom: 20px;"></div>
+
+        <div class="stats-grid">
+            <div class="stat-card">
+                <span class="stat-label">إجابات صحيحة ✅</span>
+                <div style="color: #16a34a;" id="resCorrect">0</div>
+            </div>
+            <div class="stat-card">
+                <span class="stat-label">إجابات خاطئة ❌</span>
+                <div style="color: #dc2626;" id="resWrong">0</div>
+            </div>
+        </div>
+
+        <div class="nav-btns">
+            <button class="btn-deluxe btn-restart" onclick="location.href='index.html'">إعادة الاختبار 🔄</button>
+            <button class="btn-deluxe btn-print" onclick="window.print()">طباعة النتيجة 🖨️</button>
+        </div>
+
+        
+
+       
+
+    <script>
+        window.onload = function() {
+            const score = parseInt(localStorage.getItem('score')) || 0;
+            const total = 80; 
+            const percent = Math.round((score / total) * 100);
+
+            document.getElementById('resName').innerText = localStorage.getItem('studentName') || "طالبة زائرة";
+            document.getElementById('resSection').innerText = localStorage.getItem('studentClass') || "عام";
+            document.getElementById('resPercent').innerText = percent + "%";
+            document.getElementById('resCorrect').innerText = score;
+            document.getElementById('resWrong').innerText = total - score;
+
+            const lvl = document.getElementById('resLevel');
+            if(percent >= 90) {
+                lvl.innerText = "عبقرية كيميائية فذة! 🏆";
+                lvl.style.color = "#16a34a";
+                confetti({
+                    particleCount: 150,
+                    spread: 70,
+                    origin: { y: 0.6 },
+                    colors: ['#f472b6', '#86198f', '#ffffff']
+                });
+            } else if(percent >= 70) {
+                lvl.innerText = "أداء متميز جداً ⭐";
+                lvl.style.color = "#db2777";
+            } else {
+                lvl.innerText = "تحتاجين مراجعة بسيطة 📚";
+                lvl.style.color = "#86198f";
+            }
+            createBubbles();
+        };
+
+        function toggleTeam() {
+            document.getElementById('teamList').classList.toggle('show');
+        }
+
+        function createBubbles() {
+            const box = document.getElementById('bubbleBox');
+            for(let i=0; i<25; i++) {
+                const b = document.createElement('div');
+                b.className = 'bubble';
+                let s = Math.random()*50 + 15 + 'px';
+                b.style.width = b.style.height = s;
+                b.style.left = Math.random()*100 + '%';
+                b.style.animationDelay = Math.random()*8 + 's';
+                box.appendChild(b);
+            }
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>اختبار كيمياء Deluxe | الأسئلة</title>
+    <style>
+        :root {
+            --bg-gradient: linear-gradient(135deg, #fce7f3 0%, #fbcfe8 100%);
+            --accent-pink: #f472b6;
+            --text-dark: #86198f;
+        }
+
+        body {
+            margin: 0; background: var(--bg-gradient); min-height: 100vh;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            display: flex; justify-content: center; align-items: center;
+            overflow-x: hidden; direction: rtl;
+        }
+
+        #bubbleBox { position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; }
+        .bubble {
+            position: absolute; bottom: -120px; border-radius: 50%; animation: rise 8s infinite ease-in;
+            background: rgba(255, 255, 255, 0.4); 
+            box-shadow: inset -2px -2px 8px rgba(244, 114, 182, 0.2);
+        }
+        @keyframes rise {
+            0% { transform: translateY(0); opacity: 0; }
+            20% { opacity: 0.6; }
+            100% { transform: translateY(-120vh); opacity: 0; }
+        }
+
+        .app-container { width: 95%; max-width: 700px; padding: 20px; z-index: 10; position: relative; }
+
+        .deluxe-card {
+            background: rgba(255, 255, 255, 0.75);
+            backdrop-filter: blur(15px);
+            padding: 25px; border-radius: 40px;
+            box-shadow: 0 20px 40px rgba(244, 114, 182, 0.15);
+            border: 1px solid rgba(255, 255, 255, 0.8);
+            text-align: center;
+        }
+
+        /* التوزيع الجديد حسب طلبك */
+        .custom-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 25px;
+            color: var(--text-dark);
+            border-bottom: 2px dashed #fbcfe8;
+            padding-bottom: 15px;
+        }
+
+        .header-right, .header-left {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+            text-align: right;
+        }
+
+        .header-left { text-align: left; }
+
+        .label-val { font-weight: 800; font-size: 1.1rem; }
+        .sub-val { font-weight: 600; font-size: 0.9rem; color: #db2777; }
+
+        h2#qText { color: var(--text-dark); font-size: 1.3rem; margin: 20px 0; min-height: 60px; line-height: 1.6; }
+
+        .option {
+            background: white; padding: 15px; border-radius: 20px; margin-bottom: 10px;
+            cursor: pointer; transition: 0.3s; color: var(--text-dark);
+            font-weight: 600; border: 1px solid #fbcfe8; text-align: right;
+        }
+        .option:hover { background: #fdf2f8; transform: scale(1.01); }
+        .option.correct { background: #86efac !important; color: #065f46 !important; border: none; }
+        .option.wrong { background: #fca5a5 !important; color: #991b1b !important; border: none; }
+
+        .prog-container { height: 10px; background: #fce7f3; border-radius: 10px; margin-bottom: 15px; overflow: hidden; }
+        .prog-bar { height: 100%; background: var(--accent-pink); width: 0%; transition: 0.4s; }
+
+        .nav-btns { display: flex; gap: 10px; margin-top: 20px; }
+        .btn-deluxe {
+            flex: 1; padding: 15px; border-radius: 20px; border: none;
+            cursor: pointer; font-weight: 800; font-size: 1rem; color: white;
+            transition: 0.3s;
+        }
+        .btn-next { background: var(--accent-pink); }
+        .btn-prev { background: #d8b4fe; }
+        .btn-deluxe:disabled { background: #cbd5e1; cursor: not-allowed; }
+
+        .feedback-area {
+            background: #fff; padding: 15px; border-radius: 15px;
+            margin-top: 15px; color: var(--text-dark); font-size: 0.9rem;
+            border-right: 5px solid var(--accent-pink); display: none; text-align: right;
+        }
+    </style>
+</head>
+<body>
+    <div id="bubbleBox"></div>
+
+    <div class="app-container">
+        <div class="deluxe-card">
+            <div class="custom-header">
+                <div class="header-right">
+                    <div class="label-val">🌸 <span id="sName">جاري التحميل...</span></div>
+                    <div class="sub-val">التقدم: <span id="sProgress">0%</span></div>
+                </div>
+                <div class="header-left">
+                    <div class="label-val">شعبة: <span id="sClass">...</span></div>
+                    <div class="sub-val">الزمن: <span id="timeLeft">02:00:00</span></div>
+                </div>
+            </div>
+
+            <div class="prog-container"><div class="prog-bar" id="bar"></div></div>
+            <div style="color: var(--text-dark); font-weight: bold; margin-bottom: 10px;">سؤال <span id="qNum">1</span> من 80</div>
+
+            <h2 id="qText">جاري تحضير المختبر...</h2>
+            
+            <div id="optionsBox"></div>
+            <div id="feedback" class="feedback-area"></div>
+
+            <div class="nav-btns">
+                <button class="btn-deluxe btn-prev" id="prevBtn" onclick="prev()">السابق</button>
+                <button class="btn-deluxe btn-next" id="nextBtn" onclick="next()">التالي ✨</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // هنا تضع مصفوفة الـ 80 سؤالاً كاملة كما في الرسالة السابقة
+        const questions = [
+             { q: "المحتوى الحراري للكمادة الباردة يساوي:", o: ["-27 kJ", "+27 kJ", "-54 kJ", "صفر"], c: 1, info: "المادة الباردة تمتص حرارة (+)." },
+             // ... ضع هنا جميع الـ 80 سؤال ...
+             { q: "أقل طاقة تنشيط تعني أن التفاعل:", o: ["بطيء جداً", "سريع جداً", "لا يحدث", "متزن"], c: 1, info: "انخفاض الطاقة يسهل حدوث التفاعل بسرعة." }
+        ];
+
+        let current = 0;
+        let userAnswers = new Array(questions.length).fill(null);
+        let timeInSeconds = 2 * 60 * 60; // ساعتين بالضبط
+
+        function init() {
+            // جلب البيانات من localStorage (التي خُزنت في صفحة تسجيل الدخول)
+            document.getElementById('sName').innerText = localStorage.getItem('studentName') || "طالبة";
+            document.getElementById('sClass').innerText = localStorage.getItem('studentClass') || "غير محدد";
+            
+            createBubbles();
+            startTimer();
+            render();
+        }
+
+        function startTimer() {
+            const timerElement = document.getElementById('timeLeft');
+            const countdown = setInterval(() => {
+                let hrs = Math.floor(timeInSeconds / 3600);
+                let mins = Math.floor((timeInSeconds % 3600) / 60);
+                let secs = timeInSeconds % 60;
+                
+                timerElement.innerText = 
+                    `${hrs.toString().padStart(2, '0')}:${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+                
+                if (timeInSeconds <= 0) {
+                    clearInterval(countdown);
+                    alert("انتهى الوقت المحدد للاختبار!");
+                    finishQuiz();
+                }
+                timeInSeconds--;
+            }, 1000);
+        }
+
+        function render() {
+            const q = questions[current];
+            document.getElementById('qText').innerText = q.q;
+            document.getElementById('qNum').innerText = current + 1;
+            
+            // حساب نسبة التقدم في الأسئلة
+            let progressPercent = Math.round(((current + 1) / questions.length) * 100);
+            document.getElementById('sProgress').innerText = progressPercent + "%";
+            document.getElementById('bar').style.width = progressPercent + '%';
+            
+            const box = document.getElementById('optionsBox');
+            const fb = document.getElementById('feedback');
+            box.innerHTML = ''; fb.style.display = 'none';
+
+            q.o.forEach((opt, i) => {
+                const div = document.createElement('div');
+                div.className = 'option';
+                if (userAnswers[current] !== null) {
+                    if (i === q.c) div.classList.add('correct');
+                    else if (i === userAnswers[current]) div.classList.add('wrong');
+                    fb.style.display = 'block';
+                    fb.innerHTML = `💡 <b>شرح:</b> ${q.info}`;
+                }
+                div.innerText = opt;
+                div.onclick = () => select(i);
+                box.appendChild(div);
+            });
+            document.getElementById('prevBtn').disabled = current === 0;
+        }
+
+        function select(i) {
+            if (userAnswers[current] !== null) return;
+            userAnswers[current] = i;
+            render();
+        }
+
+        function next() {
+            if (current < questions.length - 1) {
+                current++; render();
+            } else {
+                if(confirm("هل انتهيت من كافة الأسئلة؟ سيتم حفظ النتيجة الآن.")) finishQuiz();
+            }
+        }
+
+        function prev() { if (current > 0) { current--; render(); } }
+
+        function finishQuiz() {
+            let score = 0;
+            userAnswers.forEach((ans, idx) => { if(ans === questions[idx].c) score++; });
+            localStorage.setItem('score', score);
+            localStorage.setItem('totalQ', questions.length);
+            window.location.href = 'report.html';
+        }
+
+        function createBubbles() {
+            const box = document.getElementById('bubbleBox');
+            for(let i=0; i<15; i++) {
+                const b = document.createElement('div'); b.className = 'bubble';
+                b.style.width = b.style.height = Math.random()*40 + 20 + 'px';
+                b.style.left = Math.random()*100 + '%';
+                b.style.animationDelay = Math.random()*8 + 's';
+                box.appendChild(b);
+            }
+        }
+        window.onload = init;
+    </script>
+</body>
+</html>
